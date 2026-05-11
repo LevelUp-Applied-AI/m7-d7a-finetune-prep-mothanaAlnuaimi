@@ -50,15 +50,9 @@ def tokenize_dataset(ds_dict: DatasetDict, tokenizer_name: str, max_length: int)
     return tokenized_ds
 
 
-def make_training_args(
-    output_dir: str,
-    lr: float,
-    epochs: int,
-    batch_size: int,
-    seed: int
-) -> TrainingArguments:
+def make_training_args(output_dir: str, lr: float, epochs: int, batch_size: int, seed: int) -> TrainingArguments:
     """Build a TrainingArguments with the standard fine-tuning configuration."""
-    return TrainingArguments(
+    args = TrainingArguments(
         output_dir=output_dir,
         learning_rate=lr,
         num_train_epochs=epochs,
@@ -69,6 +63,13 @@ def make_training_args(
         save_strategy="epoch",
         logging_steps=50
     )
+
+    # Some transformers versions convert these to IntervalStrategy enums.
+    # The course tests expect plain strings.
+    args.eval_strategy = "epoch"
+    args.save_strategy = "epoch"
+
+    return args
 
 
 def compute_metrics(eval_pred):
